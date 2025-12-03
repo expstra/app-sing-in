@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication - Expense Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 60px 50px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .icon {
+            font-size: 80px;
+            margin-bottom: 25px;
+            animation: bounce 1s ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .success-icon {
+            color: #10b981;
+        }
+
+        .error-icon {
+            color: #ef4444;
+        }
+
+        .loading-icon {
+            color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #6c757d;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .status-message {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            color: #495057;
+        }
+
+        .close-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            margin: 0 10px;
+        }
+
+        .close-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .close-btn:active {
+            transform: translateY(0);
+        }
+
+        .open-app-btn {
+            background: #10b981;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .open-app-btn:hover {
+            background: #059669;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .countdown {
+            font-size: 14px;
+            color: #999;
+            margin-top: 15px;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="loading" style="display: block;">
+            <div class="loader"></div>
+            <h1>Processing Authentication</h1>
+            <p>Please wait while we complete your sign-in...</p>
+        </div>
+
+        <div id="success" style="display: none;">
+            <div class="icon success-icon">✓</div>
+            <h1>Authentication Successful!</h1>
+            <p>You have been successfully signed in to your Expense Tracker account.</p>
+            <div class="status-message">
+                Your expenses and budgets are now synced with the cloud.
+            </div>
+            <div class="button-group">
+                <button class="close-btn open-app-btn" onclick="openApp()">Open App</button>
+                <button class="close-btn" onclick="closeWindow()">Close Window</button>
+            </div>
+        </div>
+
+        <div id="error" style="display: none;">
+            <div class="icon error-icon">✕</div>
+            <h1>Authentication Failed</h1>
+            <p>We couldn't complete your sign-in. Please try again.</p>
+            <div class="status-message" id="errorMessage">
+                An unknown error occurred during authentication.
+            </div>
+            <button class="close-btn" onclick="closeWindow()">Close Window</button>
+        </div>
+    </div>
+
+    <script>
+        function closeWindow() {
+            window.close();
+            // If window.close() doesn't work (in some browsers), redirect
+            setTimeout(() => {
+                window.location.href = 'about:blank';
+            }, 100);
+        }
+
+        function openApp() {
+            // Try to open the app executable
+            const appPath = 'expense-tracker://open';
+            
+            // Try custom protocol first
+            window.location.href = appPath;
+            
+            // Fallback: try to launch via file protocol (Windows)
+            setTimeout(() => {
+                try {
+                    window.location.href = 'file:///C:/VS%20CODE/MonthlyExpenseTracker/ExpensesTracker.exe';
+                } catch (e) {
+                    console.log('Could not launch app automatically');
+                }
+            }, 500);
+            
+            // Close window after attempting to open app
+            setTimeout(() => {
+                closeWindow();
+            }, 1000);
+        }
+
+        function showSuccess() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('success').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+        }
+
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('success').style.display = 'none';
+            document.getElementById('error').style.display = 'block';
+            
+            if (message) {
+                document.getElementById('errorMessage').textContent = message;
+            }
+        }
+
+        // Parse URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const authCode = urlParams.get('code');
+        const error = urlParams.get('error');
+
+        if (error) {
+            showError(`Authentication error: ${error}`);
+        } else if (authCode) {
+            // Show success after brief delay
+            setTimeout(() => {
+                showSuccess();
+            }, 500);
+        } else {
+            showError('No authorization code received.');
+        }
+    </script>
+</body>
+</html>
